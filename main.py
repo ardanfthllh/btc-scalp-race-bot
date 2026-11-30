@@ -30,7 +30,10 @@ slot:
    are roughly break-even after costs; their job is to keep the bot above
    the race guardrail of 20 trades per 240-bar window. If a core signal
    fires while a filler trade is open, the filler is sold at once so the
-   core can enter on the next bar.
+   core can enter on the next bar. After a filler stop-loss the bot waits
+   5 bars before the next filler entry: the signal just failed, so an
+   immediate re-entry on the same trigger would pay another round trip
+   into the same adverse micro-move. Core entries are never cooled down.
 
 A core signal always has priority over a filler entry. Orders carry
 max_slippage_bps 100 (1% past the latest close), so a fill far past the
@@ -58,6 +61,7 @@ FILLER_BURST = 0.002            # 5-minute rise that triggers a filler buy
 FILLER_TP = 0.002               # filler take-profit from the fill price
 FILLER_SL = 0.003               # filler stop-loss from the fill price
 FILLER_MAXHOLD = 10             # filler bars held at most
+FILLER_COOLDOWN = 5             # bars to skip filler entries after a filler stop-loss
 
 EMA_FAST = 3
 EMA_SLOW = 8
@@ -81,6 +85,7 @@ class ScalpBot:
         self.entry_price = 0        # fill price of the open position
         self.entry_bar = -1         # seq of the batch that carried the fill
         self.peak = 0               # highest close since entry
+        self.filler_cooldown_until = -1  # seq before which no filler entry
         self._next_id = 1
         self._orders = {}           # client_id -> ("buy", mode)
 
@@ -206,6 +211,8 @@ class ScalpBot:
             held_bars = state.seq - self.entry_bar
             if (ret >= FILLER_TP or ret <= -FILLER_SL
                     or held_bars >= FILLER_MAXHOLD or cross_down):
+                if ret <= -FILLER_SL:
+                    self.filler_cooldown_until = state.seq + FILLER_COOLDOWN
                 order = self._sell_all(state)
                 return [order] if order else []
             return []
@@ -214,6 +221,8 @@ class ScalpBot:
         if core_signal:
             order = self._buy(state, state.cash, "core")
             return [order] if order else []
+        if state.seq < self.filler_cooldown_until:
+            return []
         if self._filler_signal():
             order = self._buy(state, FILLER_NOTIONAL, "filler")
             return [order] if order else []
