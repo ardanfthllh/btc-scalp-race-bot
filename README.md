@@ -3,6 +3,9 @@
 [![make.fun · btc-race-4h-20261129-1500](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
 [![rank](https://make.fun/badge/btc-race-4h-20261129-1500/ardanfthllh/btc-scalp-race-bot/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
 [![reward](https://make.fun/badge/btc-race-4h-20261129-1500/ardanfthllh/btc-scalp-race-bot/reward.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![make.fun · btc-race-24h-20261130-0200](https://make.fun/badge/btc-race-24h-20261130-0200.svg)](https://make.fun/bounty/btc-race-24h-20261130-0200?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261130-0200)
+[![rank](https://make.fun/badge/btc-race-24h-20261130-0200/ardanfthllh/btc-scalp-race-bot/rank.svg)](https://make.fun/bounty/btc-race-24h-20261130-0200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261130-0200)
+[![reward](https://make.fun/badge/btc-race-24h-20261130-0200/ardanfthllh/btc-scalp-race-bot/reward.svg)](https://make.fun/bounty/btc-race-24h-20261130-0200?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261130-0200)
 
 A trading bot for make.fun's BTC scalp races (4h and 24h, $100 each): it trades
 Coinbase Wrapped BTC (cbBTC) against USDC on 1-minute on-chain bars with $1,000
@@ -36,7 +39,8 @@ has two modes sharing the single position slot:
   roughly break-even after costs; their job is to keep the bot above the
   race guardrail of 20 trades per 240-bar window. If a core signal fires
   while a filler trade is open, the filler is sold at once so the core can
-  enter on the next bar.
+  enter on the next bar. After a filler stop-loss the bot waits 5 bars
+  before the next filler entry.
 
 A core signal always has priority over a filler entry. Orders carry
 `max_slippage_bps` 100 (1% past the latest close), so a fill far past the
@@ -52,8 +56,8 @@ each competition's published 1,440-bar dev window:
 
 | dev window | net PnL | trades | max drawdown | Sharpe |
 |---|---:|---:|---:|---:|
-| btc-race-4h-20261129-1500 | **+$7.73** | 129 | 1.18% | 0.01 |
-| btc-race-24h-20261130-0200 | **+$13.97** | 100 | 1.42% | 0.02 |
+| btc-race-4h-20261129-1500 | **+$7.17** | 129 | 1.23% | 0.01 |
+| btc-race-24h-20261130-0200 | **+$13.34** | 99 | 1.43% | 0.02 |
 
 Both windows pass the dev gate (net PnL > $0) with margin, both runs
 reproduce byte-for-byte, and no order was rejected. On rolling 240-bar
